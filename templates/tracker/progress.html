@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Progress Reports{% endblock %}
+{% block page_title %}Progress Reports{% endblock %}
+
+{% block content %}
+<section class="stat-grid">
+  <article class="stat-card stat-card-accent">
+    <span class="stat-label">Overall progress</span>
+    <strong class="stat-value">{{ stats.overall_progress }}%</strong>
+    <div class="progress"><div class="progress-fill" style="width: {{ stats.overall_progress }}%"></div></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Skills completed</span>
+    <strong class="stat-value">{{ stats.completed_skills }} / {{ stats.total_skills }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Tasks completed</span>
+    <strong class="stat-value">{{ stats.completed_tasks }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Overdue tasks</span>
+    <strong class="stat-value">{{ stats.overdue_tasks }}</strong>
+  </article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head"><h2>Progress by skill</h2></div>
+    {% if skills %}
+      <div class="chart-box chart-box-tall"><canvas id="skills-chart" aria-label="Progress by skill chart"></canvas></div>
+    {% else %}
+      <p class="empty">Add skills to see their progress here.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>Task breakdown</h2></div>
+    {% if stats.completed_tasks or stats.pending_tasks %}
+      <div class="chart-box"><canvas id="tasks-chart" aria-label="Task breakdown chart"></canvas></div>
+    {% else %}
+      <p class="empty">Plan some tasks to see the breakdown.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Skill details</h2></div>
+  {% if skills %}
+  <ul class="list">
+    {% for skill in skills %}
+    <li class="list-item skill-progress-row">
+      <div class="skill-progress-name">
+        <strong>{{ skill.name }}</strong>
+        <small>{{ skill.get_status_display }} · {{ skill.get_difficulty_display }}</small>
+      </div>
+      <div class="progress progress-inline"><div class="progress-fill" style="width: {{ skill.progress }}%"></div></div>
+      <span class="progress-value">{{ skill.progress }}%</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="empty">No skills yet.</p>
+  {% endif %}
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head"><h2>Completed task history</h2></div>
+    {% if completed_history %}
+    <ul class="list">
+      {% for task in completed_history %}
+      <li class="list-item">
+        <div>
+          <strong>{{ task.title }}</strong>
+          <small>{% if task.skill %}{{ task.skill.name }} · {% endif %}Completed {{ task.completed_at|date:"d M Y, H:i" }}</small>
+        </div>
+        <span class="badge badge-success">Done</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="empty">Completed tasks will be listed here.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>Activity timeline</h2></div>
+    {% if timeline %}
+    <ul class="timeline">
+      {% for entry in timeline %}
+      <li>
+        <span class="dot"></span>
+        <div>
+          <p>{{ entry.message }}</p>
+          <small>{{ entry.created_at|date:"d M Y, H:i" }}</small>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="empty">No activity yet.</p>
+    {% endif %}
+  </article>
+</section>
+
+{{ chart_data|json_script:"progress-chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.js' %}" defer></script>
+<script src="{% static 'js/charts.js' %}" defer></script>
+{% endblock %}

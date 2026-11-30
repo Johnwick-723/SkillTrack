@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="welcome">
+  <div>
+    <h2>Hello, {{ user.first_name|default:user.username }}</h2>
+    <p>Here is where your learning stands today.</p>
+  </div>
+  <a href="{% url 'task_create' %}" class="btn btn-primary">+ Plan a task</a>
+</section>
+
+<section class="stat-grid">
+  <article class="stat-card">
+    <span class="stat-label">Total skills</span>
+    <strong class="stat-value">{{ stats.total_skills }}</strong>
+    <span class="stat-sub">{{ stats.learning_skills }} in progress</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Skills completed</span>
+    <strong class="stat-value">{{ stats.completed_skills }}</strong>
+    <span class="stat-sub">{{ stats.not_started_skills }} not started</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Pending tasks</span>
+    <strong class="stat-value">{{ stats.pending_tasks }}</strong>
+    <span class="stat-sub">{{ stats.overdue_tasks }} overdue</span>
+  </article>
+  <article class="stat-card stat-card-accent">
+    <span class="stat-label">Overall progress</span>
+    <strong class="stat-value">{{ stats.overall_progress }}%</strong>
+    <div class="progress"><div class="progress-fill" style="width: {{ stats.overall_progress }}%"></div></div>
+  </article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head">
+      <h2>Skill status</h2>
+    </div>
+    {% if stats.total_skills %}
+      <div class="chart-box"><canvas id="dashboard-chart" aria-label="Skill status chart"></canvas></div>
+    {% else %}
+      <p class="empty">No skills yet. <a href="{% url 'skill_create' %}">Add your first skill</a>.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>Needs attention</h2>
+      <a href="{% url 'planner' %}?status=overdue" class="link">Planner</a>
+    </div>
+    {% if attention_tasks %}
+      <ul class="list">
+        {% for task in attention_tasks %}
+        <li class="list-item">
+          <div>
+            <strong>{{ task.title }}</strong>
+            <small>{% if task.skill %}{{ task.skill.name }} · {% endif %}Due {{ task.deadline|date:"d M Y" }}</small>
+          </div>
+          {% if task.state == "overdue" %}
+            <span class="badge badge-danger">Overdue</span>
+          {% else %}
+            <span class="badge badge-warn">Due soon</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Nothing overdue or due this week. Nice.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent activity</h2>
+    <a href="{% url 'progress' %}" class="link">Full timeline</a>
+  </div>
+  {% if recent_activities %}
+    <ul class="timeline">
+      {% for entry in recent_activities %}
+      <li>
+        <span class="dot"></span>
+        <div>
+          <p>{{ entry.message }}</p>
+          <small>{{ entry.created_at|date:"d M Y, H:i" }}</small>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">Your activity will appear here as you work.</p>
+  {% endif %}
+</section>
+
+{{ chart_data|json_script:"dashboard-chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.js' %}" defer></script>
+<script src="{% static 'js/charts.js' %}" defer></script>
+{% endblock %}

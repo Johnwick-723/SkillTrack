@@ -1,0 +1,66 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | SkillTrack</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% if user.is_authenticated %}is-app{% else %}is-auth{% endif %}">
+
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">ST</span>
+      <div>
+        <strong>SkillTrack</strong>
+        <small>JosTEL Squaddies</small>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">My Profile</a>
+      <a href="{% url 'skill_list' %}" class="{% if request.resolver_match.url_name == 'skill_list' or request.resolver_match.url_name == 'skill_create' or request.resolver_match.url_name == 'skill_update' %}active{% endif %}">My Skills</a>
+      <a href="{% url 'planner' %}" class="{% if request.resolver_match.url_name == 'planner' or request.resolver_match.url_name == 'task_create' or request.resolver_match.url_name == 'task_update' %}active{% endif %}">Learning Planner</a>
+      <a href="{% url 'progress' %}" class="{% if request.resolver_match.url_name == 'progress' %}active{% endif %}">Progress Reports</a>
+      <a href="{% url 'system_status' %}" class="{% if request.resolver_match.url_name == 'system_status' %}active{% endif %}">System Status</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        <div>
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <small>{{ user.email|default:"No email set" }}</small>
+        </div>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-block">Log out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" id="menu-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776;</button>
+      <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+    </header>
+{% endif %}
+
+    <main class="{% if user.is_authenticated %}content{% else %}auth-wrap{% endif %}">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+
+{% if user.is_authenticated %}
+  </div>
+</div>
+{% endif %}
+
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
