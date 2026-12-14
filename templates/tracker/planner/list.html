@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Learning Planner{% endblock %}
+{% block page_title %}Learning Planner{% endblock %}
+
+{% block content %}
+<section class="toolbar">
+  <nav class="tabs" aria-label="Task filters">
+    {% for tab in tabs %}
+      <a href="?status={{ tab.key }}" class="tab {% if current == tab.key %}active{% endif %}">
+        {{ tab.label }} <span class="tab-count">{{ tab.count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+  <a href="{% url 'task_create' %}" class="btn btn-primary">+ Plan a task</a>
+</section>
+
+<section class="card">
+  {% if tasks %}
+  <ul class="task-list">
+    {% for task in tasks %}
+    <li class="task task-{{ task.state }}">
+      <form method="post" action="{% url 'task_toggle' task.pk %}" class="task-check">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'planner' %}?status={{ current }}">
+        <button type="submit" class="check {% if task.is_completed %}checked{% endif %}" aria-label="{% if task.is_completed %}Reopen{% else %}Mark complete{% endif %}: {{ task.title }}">
+          {% if task.is_completed %}&#10003;{% endif %}
+        </button>
+      </form>
+
+      <div class="task-body">
+        <strong class="task-title{% if task.is_completed %} is-done{% endif %}">{{ task.title }}</strong>
+        {% if task.description %}<p class="muted">{{ task.description|truncatechars:140 }}</p>{% endif %}
+        <small class="muted">
+          {% if task.skill %}Skill: {{ task.skill.name }} · {% endif %}
+          Starts {{ task.start_date|date:"d M Y" }} · Deadline {{ task.deadline|date:"d M Y" }}
+          {% if task.is_completed and task.completed_at %} · Completed {{ task.completed_at|date:"d M Y" }}{% endif %}
+        </small>
+      </div>
+
+      <div class="task-meta">
+        {% if task.state == "completed" %}
+          <span class="badge badge-success">Completed</span>
+        {% elif task.state == "overdue" %}
+          <span class="badge badge-danger">Overdue</span>
+        {% elif task.state == "upcoming" %}
+          <span class="badge badge-warn">Upcoming</span>
+        {% else %}
+          <span class="badge badge-neutral">Scheduled</span>
+        {% endif %}
+      </div>
+
+      <div class="task-actions">
+        <a href="{% url 'task_update' task.pk %}" class="link">Edit</a>
+        <a href="{% url 'task_delete' task.pk %}" class="link link-danger">Delete</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <div class="empty-state">
+      <p>No tasks in this view.</p>
+      <a href="{% url 'task_create' %}" class="btn btn-primary">Plan a learning task</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

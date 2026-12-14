@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<form method="post" novalidate class="profile-layout">
+  {% csrf_token %}
+
+  <section class="card">
+    <div class="card-head"><h2>Account</h2></div>
+    <p class="muted">Your name and email address.</p>
+    {% include "partials/form_fields.html" with form=account_form %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>JosTEL details</h2></div>
+    <p class="muted">Your role and what you are responsible for.</p>
+    {% include "partials/form_fields.html" with form=profile_form %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save profile</button>
+    </div>
+  </section>
+</form>
+{% endblock %}

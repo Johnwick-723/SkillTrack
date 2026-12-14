@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <div class="auth-brand">
+    <span class="brand-mark">ST</span>
+    <h1>SkillTrack</h1>
+    <p>Plan, learn and track your skills as a JosTEL Squaddie.</p>
+  </div>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+  </form>
+  <p class="auth-switch">New here? <a href="{% url 'register' %}">Create an account</a></p>
+</section>
+{% endblock %}

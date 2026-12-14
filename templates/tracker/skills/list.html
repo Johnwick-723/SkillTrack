@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}My Skills{% endblock %}
+{% block page_title %}My Skills{% endblock %}
+
+{% block content %}
+<section class="toolbar">
+  <form method="get" class="filter-form">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search by name or category" class="form-control" aria-label="Search skills">
+    <select name="status" class="form-control" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-ghost">Filter</button>
+    {% if query or status %}<a href="{% url 'skill_list' %}" class="link">Clear</a>{% endif %}
+  </form>
+  <a href="{% url 'skill_create' %}" class="btn btn-primary">+ Add skill</a>
+</section>
+
+<section class="card">
+  {% if skills %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Skill</th>
+          <th>Category</th>
+          <th>Difficulty</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Target</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for skill in skills %}
+        <tr>
+          <td>
+            <strong>{{ skill.name }}</strong>
+            {% if skill.description %}<small class="muted block">{{ skill.description|truncatechars:90 }}</small>{% endif %}
+          </td>
+          <td>{{ skill.category|default:"—" }}</td>
+          <td>{{ skill.get_difficulty_display }}</td>
+          <td>
+            <span class="badge badge-{% if skill.status == 'completed' %}success{% elif skill.status == 'learning' %}info{% else %}neutral{% endif %}">{{ skill.get_status_display }}</span>
+          </td>
+          <td class="progress-cell">
+            <div class="progress"><div class="progress-fill" style="width: {{ skill.progress }}%"></div></div>
+            <small>{{ skill.progress }}%</small>
+          </td>
+          <td>
+            {% if skill.target_date %}
+              {{ skill.target_date|date:"d M Y" }}
+              {% if skill.is_overdue %}<span class="badge badge-danger">Late</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td class="actions-col">
+            <a href="{% url 'task_create' %}?skill={{ skill.pk }}" class="link">Plan task</a>
+            <a href="{% url 'skill_update' skill.pk %}" class="link">Edit</a>
+            <a href="{% url 'skill_delete' skill.pk %}" class="link link-danger">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      {% if query or status %}
+        <p>No skills match your filters.</p>
+      {% else %}
+        <p>You have not added any skills yet.</p>
+        <a href="{% url 'skill_create' %}" class="btn btn-primary">Add your first skill</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

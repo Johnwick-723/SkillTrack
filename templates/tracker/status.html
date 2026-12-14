@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}System Status{% endblock %}
+{% block page_title %}System Status{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h2>API connection</h2>
+    <button type="button" class="btn btn-primary" id="check-status-btn">Check again</button>
+  </div>
+  <p class="muted">
+    This page calls <code>{% url 'health_check' %}</code> with the browser's Fetch API and reports the result.
+  </p>
+
+  <div class="status-grid" id="status-panel" data-endpoint="{% url 'health_check' %}" aria-live="polite">
+    <div class="status-item">
+      <span class="stat-label">Connection</span>
+      <strong id="status-connection" class="status-pill status-idle">Checking…</strong>
+    </div>
+    <div class="status-item">
+      <span class="stat-label">HTTP status</span>
+      <strong id="status-http">—</strong>
+    </div>
+    <div class="status-item">
+      <span class="stat-label">Response time</span>
+      <strong id="status-time">—</strong>
+    </div>
+    <div class="status-item">
+      <span class="stat-label">Database</span>
+      <strong id="status-db">—</strong>
+    </div>
+  </div>
+
+  <h3 class="sub-heading">Response body</h3>
+  <pre class="code-block" id="status-body">Waiting for response…</pre>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head"><h2>Recent checks</h2></div>
+    <ul class="list" id="status-history">
+      <li class="empty">No checks yet.</li>
+    </ul>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>How a request flows</h2></div>
+    <ol class="steps">
+      <li><strong>Browser:</strong> <code>fetch()</code> in <code>status.js</code> sends an HTTP GET to <code>/api/health/</code>, and starts a timer with <code>performance.now()</code>.</li>
+      <li><strong>Network:</strong> the request travels to the Django development server, which listens on port 8000.</li>
+      <li><strong>Django routing:</strong> <code>skilltrack/urls.py</code> passes the path to <code>tracker/urls.py</code>, which maps it to <code>health_check</code>.</li>
+      <li><strong>View:</strong> the <code>@require_GET</code> decorator checks the method, then the view runs <code>SELECT 1</code> to confirm the database responds.</li>
+      <li><strong>Response:</strong> Django returns JSON with a status code (200 when healthy, 503 when the database is down).</li>
+      <li><strong>Browser again:</strong> the promise resolves, the script reads the status and body, and the timer gives the round-trip time.</li>
+    </ol>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/status.js' %}" defer></script>
+{% endblock %}
