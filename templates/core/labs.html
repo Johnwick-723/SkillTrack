@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Practical Labs{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Workspace" title="Practical Labs" lead="Show what you have built. Each lab asks for a file, a completion checklist and a short explanation of your implementation." %}
+<div class="workspace">
+  <aside class="workspace__rail" aria-label="Lab filters">
+    <p class="eyebrow">Courses</p>
+    <ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px" class="small">
+      <li class="muted">Core Python</li>
+      <li class="muted">Computer Networks</li>
+      <li class="muted">AWS</li>
+      <li class="muted">Cloud Computing</li>
+      <li class="muted">Django</li>
+    </ul>
+  </aside>
+  <div style="display:grid;gap:var(--s-4)">
+    <section class="upload-zone" aria-label="Upload a lab submission">
+      <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+      <p class="tier__name">Upload your lab</p>
+      <p class="small">Attach your file, tick the checklist and describe your implementation.</p>
+      <span class="phase-pill">Available in Phase 5</span>
+      <button type="button" class="btn btn--primary btn--sm is-disabled" disabled style="margin-top:var(--s-2)">Submit lab</button>
+    </section>
+    <section class="card">
+      <div class="card__header"><h2>Submissions</h2><span class="badge badge--outline">Self-attested</span></div>
+      <div class="skeleton skeleton--wide" aria-hidden="true" style="margin-bottom:12px"></div>
+      <div class="skeleton skeleton--mid" aria-hidden="true"></div>
+      <p class="muted small" style="margin-top:var(--s-4)">Your submission history will appear here. Labs are self-attested: they record your own statement of practical work.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

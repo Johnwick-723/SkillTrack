@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Planner{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Plan" title="Weekly planner" lead="Plan focused time blocks. A completed block counts toward your activity only when you mark it as meaningful." %}
+
+<section class="card" style="padding:var(--s-4)">
+  <div class="card__header" style="margin-bottom:var(--s-3)">
+    <h2>{{ week_label }}</h2>
+    <div style="display:flex;gap:var(--s-2)">
+      <a class="btn btn--secondary btn--sm" href="?week={{ prev_week }}">← Previous</a>
+      <a class="btn btn--secondary btn--sm" href="?">This week</a>
+      <a class="btn btn--secondary btn--sm" href="?week={{ next_week }}">Next →</a>
+    </div>
+  </div>
+  <p class="help" style="margin-bottom:var(--s-3)">Times shown in your timezone: {{ zone_name }}</p>
+
+  <div class="week" role="table" aria-label="Weekly calendar for {{ week_label }}">
+    <div class="week__head" role="row" style="display:contents">
+      <div class="week__day" role="columnheader" aria-hidden="true"></div>
+      {% for day in days %}<div class="week__day" role="columnheader">{{ day.label }}</div>{% endfor %}
+    </div>
+    <div class="week__body" style="display:contents">
+      <div class="week__time-col" style="display:grid;grid-template-rows:repeat({{ hours|length }}, 44px)">
+        {% for hour in hours %}<div class="week__hour">{{ hour }}:00</div>{% endfor %}
+      </div>
+      {% for day in days %}
+        <div class="week__column" style="position:relative;height:{{ hours|length }}px;height:calc({{ hours|length }} * 44px);">
+          {% for hour in hours %}<div class="week__cell" style="height:44px"></div>{% endfor %}
+          {% for item in day.blocks %}
+            <div class="time-block{% if item.block.completed %} time-block--done{% endif %}"
+                 style="position:absolute;left:4px;right:4px;top:{{ item.top }}%;height:{{ item.height }}%;overflow:hidden">
+              <strong>{{ item.block.title }}</strong>
+              <span class="small">{{ item.time }}{% if item.block.course %} · {{ item.block.course.name }}{% endif %}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="grid grid--2 section" style="align-items:start">
+  <section class="card">
+    <h2 style="margin-bottom:var(--s-4)">Add a block</h2>
+    <form method="post" action="{% url 'block_create' %}" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="week" value="{{ week }}">
+      {% if form.non_field_errors %}<div class="alert alert--error" role="alert"><span>{{ form.non_field_errors.0 }}</span></div>{% endif %}
+      {% for field in form %}
+        <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+      {% endfor %}
+      <button type="submit">Add block</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-bottom:var(--s-4)">This week's blocks</h2>
+    {% if agenda %}
+      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:var(--s-3)">
+        {% for block in agenda %}
+          <li style="border:1px solid var(--line);border-radius:var(--radius);padding:var(--s-3)">
+            <div style="display:flex;justify-content:space-between;gap:var(--s-2);align-items:flex-start;flex-wrap:wrap">
+              <div>
+                <strong>{{ block.title }}</strong>
+                <div class="small muted">{{ block.start_at|date:"D d M, H:i" }} – {{ block.end_at|date:"H:i" }}{% if block.course %} · {{ block.course.name }}{% endif %}</div>
+              </div>
+              {% if block.completed %}
+                <span class="badge badge--green">Completed</span>
+              {% else %}
+                <span class="badge badge--outline">Planned</span>
+              {% endif %}
+            </div>
+            <div style="display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:var(--s-3);align-items:center">
+              {% if block.completed %}
+                <span class="small muted">{% if block.is_meaningful %}Counts toward activity{% else %}Not marked meaningful{% endif %}</span>
+                <form method="post" action="{% url 'block_reopen' block.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="week" value="{{ week }}"><button type="submit" class="link-button">Reopen</button></form>
+              {% else %}
+                <form method="post" action="{% url 'block_complete' block.pk %}" class="inline-form" style="display:flex;gap:var(--s-2);align-items:center">
+                  {% csrf_token %}<input type="hidden" name="week" value="{{ week }}">
+                  <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="is_meaningful" style="width:auto"> Meaningful work</label>
+                  <button type="submit" class="btn btn--primary btn--sm">Mark complete</button>
+                </form>
+                <form method="post" action="{% url 'block_delete' block.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="week" value="{{ week }}"><button type="submit" class="link-button">Delete</button></form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% include "partials/_empty.html" with icon="calendar" title="Nothing planned this week" text="Add a block to start planning." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

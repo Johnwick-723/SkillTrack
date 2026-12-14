@@ -1,0 +1,13 @@
+{# Light/dark switch. Works without JavaScript (form POST), and with JavaScript updates instantly. #}
+<form method="post" action="{% url 'set_theme' %}" class="theme-toggle-form" data-theme-form>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <input type="hidden" name="theme" value="{% if theme == 'dark' %}light{% else %}dark{% endif %}">
+  <button type="submit" class="theme-toggle" data-theme-toggle
+          aria-pressed="{% if theme == 'dark' %}true{% else %}false{% endif %}"
+          aria-label="{% if theme == 'dark' %}Switch to light mode{% else %}Switch to dark mode{% endif %}"
+          title="{% if theme == 'dark' %}Light mode{% else %}Dark mode{% endif %}">
+    <svg class="icon icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
+    <svg class="icon icon--moon" aria-hidden="true"><use href="#i-moon"/></svg>
+  </button>
+</form>

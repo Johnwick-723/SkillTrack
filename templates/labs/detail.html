@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ lab.title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow"><a href="{% url 'labs' %}">Practical labs</a> / {{ lab.course.name }}</p>
+  <h1>{{ lab.title }}</h1>
+  <p class="lead">{{ lab.description }}</p>
+</section>
+
+<div class="grid grid--2" style="align-items:start">
+  <section class="card">
+    <div class="card__header"><h2>Submit your work</h2><span class="badge badge--indigo">Self-attested</span></div>
+    <p class="muted small" style="margin-bottom:var(--s-4)">Your submission records your own confirmation. It is not independently verified. Earlier versions stay in your history.</p>
+    {% for error in form.non_field_errors %}<div class="alert alert--error" role="alert"><span>{{ error }}</span></div>{% endfor %}
+    <form method="post" action="{% url 'lab_submit' lab.pk %}" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+        {{ form.file }}
+        <p class="help">{{ form.file.help_text }} Maximum {{ max_mb }} MB.</p>
+        {% for error in form.file.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      <fieldset style="border:0;padding:0;margin:0 0 var(--s-4)">
+        <legend class="form-label">Checklist</legend>
+        {% for field in form %}{% if field.name|slice:":5" == "tick_" %}
+          <label class="option" style="margin-bottom:6px">
+            {{ field }}<span class="option__mark" aria-hidden="true"></span><span class="option__text">{{ field.label }}</span>
+          </label>
+        {% endif %}{% endfor %}
+      </fieldset>
+      <div class="field">
+        <label for="{{ form.implementation_notes.id_for_label }}">{{ form.implementation_notes.label }}</label>
+        {{ form.implementation_notes }}
+        <p class="help">{{ form.implementation_notes.help_text }}</p>
+        {% for error in form.implementation_notes.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      <button type="submit">Save submission</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card__header"><h2>Your history</h2><span class="card__meta">{{ history|length }} version{{ history|length|pluralize }}</span></div>
+    {% if history %}
+      <ol class="review" style="gap:var(--s-2)">
+        {% for sub in history %}
+          <li>
+            <div style="display:flex;justify-content:space-between;gap:var(--s-3);align-items:flex-start">
+              <div>
+                <p class="q" style="margin:0">{{ sub.original_filename }}</p>
+                <p class="a">{{ sub.created_at|date:"d M Y, H:i" }} · {{ sub.size_bytes|filesizeformat }}{% if sub.supersedes_id %} · replaces an earlier version{% endif %}</p>
+                <p class="a small">SHA-256 {{ sub.checksum_sha256|slice:":16" }}…</p>
+              </div>
+              <a class="btn btn--secondary btn--sm" href="{% url 'lab_download' sub.pk %}">Download</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      {% include "partials/_empty.html" with icon="upload" title="No submissions yet" text="Your first submission will appear here, with every later version kept beside it." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

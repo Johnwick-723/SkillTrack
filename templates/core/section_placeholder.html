@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <h1>{{ title }}</h1>
+</section>
+<section class="card">
+  <p>This section is scheduled for <strong>{{ phase }}</strong> of the build plan. The navigation and access control are in place now.</p>
+</section>
+{% endblock %}

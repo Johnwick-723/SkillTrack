@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ learner.username }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow"><a href="{% url 'monitor' %}">Monitoring</a> / {{ learner.username }} · read-only</p>
+  <h1>{{ learner.username }}</h1>
+  <p class="lead">
+    {% if inactivity.inactive %}<span class="badge badge--amber">Inactive: no successful login for more than three days</span>
+    {% else %}<span class="badge badge--green">Active</span>{% endif %}
+    <span class="small muted" style="margin-left:8px">{% if inactivity.last_login %}Last successful login {{ inactivity.last_login|date:"d M Y, H:i" }}{% else %}No successful login recorded{% endif %}</span>
+  </p>
+</section>
+
+<nav class="section-nav" aria-label="Sections">
+  <a href="#streaks">Streaks</a><a href="#courses">Courses</a><a href="#assessments">Assessments</a><a href="#labs">Labs</a><a href="#goals">Goals</a><a href="#skills">Skills</a><a href="#timeline">Activity</a><a href="#reminders">Reminders</a>
+</nav>
+
+<section id="streaks" class="section">
+  <div class="section__title"><h2>Streaks</h2><span class="card__meta">Calculated from counted activity</span></div>
+  <div class="stat-cards">
+    <div class="stat"><div class="metric"><span class="metric__label">Overall current</span><span class="metric__value">{{ streaks.overall.current }}</span><span class="metric__hint">days</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Overall longest</span><span class="metric__value">{{ streaks.overall.longest }}</span><span class="metric__hint">days</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Last counted activity</span><span class="metric__value" style="font-size:var(--fs-md)">{% if streaks.overall.last_active_on %}{{ streaks.overall.last_active_on|date:"d M Y" }}{% else %}—{% endif %}</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Course streaks</span><span class="metric__value">{{ streaks.courses|length }}</span><span class="metric__hint">courses with activity</span></div></div>
+  </div>
+  {% if streaks.courses %}
+    <div class="table-wrap" style="margin-top:var(--s-4)">
+      <table class="table"><thead><tr><th>Course</th><th>Current</th><th>Longest</th><th>Last activity</th></tr></thead><tbody>
+        {% for row in streaks.courses %}<tr><td>{{ row.course.name }}</td><td>{{ row.info.current }}</td><td>{{ row.info.longest }}</td><td>{% if row.info.last_active_on %}{{ row.info.last_active_on|date:"d M Y" }}{% else %}—{% endif %}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  {% endif %}
+</section>
+
+<section id="courses" class="section">
+  <div class="section__title"><h2>Course completion and roadmap</h2></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Course</th><th>Roadmap topics</th><th>Progress</th></tr></thead>
+    <tbody>
+      {% for row in courses %}
+        <tr><td>{{ row.course.name }}</td><td style="font-variant-numeric:tabular-nums">{{ row.completed }} / {{ row.total }}</td>
+          <td style="width:40%"><div class="progress" role="progressbar" aria-label="{{ row.course.name }} roadmap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{% if row.total %}{% widthratio row.completed row.total 100 %}{% else %}0{% endif %}"><div class="progress__fill" style="--value:{% if row.total %}{% widthratio row.completed row.total 100 %}{% else %}0{% endif %}%"></div></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section id="assessments" class="section">
+  <div class="section__title"><h2>Assessment history</h2><span class="card__meta">Most recent 50</span></div>
+  {% if assessments %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Date</th><th>Course</th><th>Level</th><th>Score</th><th>Result</th></tr></thead>
+      <tbody>{% for a in assessments %}
+        <tr><td class="muted">{{ a.finished_at|date:"d M Y, H:i" }}</td><td>{{ a.course.name }}</td><td>{{ a.get_difficulty_display }}</td><td style="font-variant-numeric:tabular-nums">{{ a.score_percent }}%</td><td>{% if a.passed %}<span class="badge badge--green">Passed</span>{% else %}<span class="badge badge--outline">Not passed</span>{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  {% else %}{% include "partials/_empty.html" with icon="book" title="No assessments yet" text="Assessment results will appear here." %}{% endif %}
+</section>
+
+<section id="labs" class="section">
+  <div class="section__title"><h2>Practical lab submissions</h2><span class="badge badge--indigo">Self-attested</span></div>
+  {% if labs %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Submitted</th><th>Lab</th><th>File</th><th>Explanation</th><th></th></tr></thead>
+      <tbody>{% for s in labs %}
+        <tr><td class="muted">{{ s.created_at|date:"d M Y, H:i" }}</td><td>{{ s.lab.title }}<div class="small muted">{{ s.lab.course.name }}</div></td><td>{{ s.original_filename }}<div class="small muted">{{ s.size_bytes|filesizeformat }}</div></td><td class="small">{{ s.implementation_notes|truncatechars:140 }}</td><td style="text-align:right"><a class="btn btn--secondary btn--sm" href="{% url 'learner_lab_download' learner.pk s.pk %}">Download</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <p class="help">Submissions are self-attested by the learner, not independently verified.</p>
+  {% else %}{% include "partials/_empty.html" with icon="flask" title="No lab submissions yet" text="Submitted lab work appears here." %}{% endif %}
+</section>
+
+<section id="goals" class="section">
+  <div class="section__title"><h2>Learning goals</h2></div>
+  {% for g in goals %}
+    <div class="card" style="margin-bottom:var(--s-3)">
+      <div class="card__header"><h3>{{ g.goal.title }}</h3><span style="font-variant-numeric:tabular-nums">{{ g.result.display }}%{% if g.result.complete %} · Complete{% endif %}</span></div>
+      <div class="progress" role="progressbar" aria-label="{{ g.goal.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ g.result.display }}"><div class="progress__fill" style="--value:{{ g.result.progress|floatformat:0 }}%"></div></div>
+    </div>
+  {% empty %}{% include "partials/_empty.html" with icon="target" title="No goals yet" text="Goals the learner creates appear here with their calculated progress." %}{% endfor %}
+</section>
+
+<section id="skills" class="section">
+  <div class="section__title"><h2>Skill proficiency</h2><span class="card__meta">Estimated, from MCQ results and self-attested labs</span></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Skill</th><th>Estimated level</th><th>Theory</th><th>Practical</th></tr></thead>
+    <tbody>{% for s in skills %}
+      <tr><td>{{ s.skill.name }}</td><td><span class="badge badge--navy">{{ s.result.level }}</span></td><td style="font-variant-numeric:tabular-nums">{{ s.result.theory_display|floatformat:1 }} of {{ s.result.ceiling }} · ratio {{ s.result.theory_ratio|floatformat:2 }}</td><td style="font-variant-numeric:tabular-nums">{{ s.result.practical_display|floatformat:0 }} of 40 · {{ s.result.labs_counted }} labs</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <div class="card section" style="padding:var(--s-4)">
+    <div class="card__header"><h3>Theory ratio over time</h3></div>
+    {% if skill_series %}
+      <div style="position:relative;height:300px"><canvas id="skill-trend" role="img" aria-label="Historical skill theory ratio by date"></canvas></div>
+      {{ skill_series|json_script:"skill-series" }}
+      <script src="{% static 'vendor/chart.umd.4.4.1.js' %}" defer></script>
+      <script src="{% static 'js/skill-trend.js' %}" defer></script>
+    {% else %}{% include "partials/_empty.html" with icon="chart" title="No history yet" text="A snapshot is recorded each day the learner has counted activity." %}{% endif %}
+  </div>
+</section>
+
+<section id="timeline" class="section">
+  <div class="section__title"><h2>Activity timeline</h2></div>
+  <form method="get" class="filters" style="display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:end;margin-bottom:var(--s-4)">
+    <div class="field" style="margin:0"><label for="f-type">Activity</label>
+      <select id="f-type" name="type"><option value="">All activity</option>{% for value, label in kinds %}<option value="{{ value }}"{% if value == event_type %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field" style="margin:0"><label for="f-course">Course</label>
+      <select id="f-course" name="course"><option value="">All courses</option>{% for c in course_choices %}<option value="{{ c.pk }}"{% if c.pk == course_id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <button type="submit" class="btn btn--secondary btn--sm">Apply</button>
+  </form>
+  {% include "partials/_timeline.html" with rows=timeline %}
+</section>
+
+<section id="reminders" class="section">
+  <div class="section__title"><h2>Reminders</h2><span class="card__meta">In-app only · one every 24 hours</span></div>
+  <div class="card" style="margin-bottom:var(--s-4)">
+    {% if reminder_cooldown_active %}
+      <p class="muted">You sent a reminder recently. The next one can be sent after {{ next_reminder_at|date:"d M Y, H:i" }}.</p>
+    {% else %}
+      <form method="post" action="{% url 'send_reminder' learner.pk %}" novalidate>
+        {% csrf_token %}
+        <div class="field"><label for="reminder-message">Message to {{ learner.username }}</label>
+          <textarea id="reminder-message" name="message" rows="3" maxlength="500" required></textarea>
+          <p class="help">Up to 500 characters. The learner sees it in their notifications.</p></div>
+        <button type="submit">Send reminder</button>
+      </form>
+    {% endif %}
+  </div>
+  <h3 style="margin-bottom:var(--s-3)">Reminders you have sent</h3>
+  {% if reminders %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Sent</th><th>Message</th><th>Status</th></tr></thead>
+      <tbody>{% for r in reminders %}<tr><td class="muted">{{ r.created_at|date:"d M Y, H:i" }}</td><td>{{ r.message }}</td><td><span class="badge badge--outline">{{ r.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+    </table></div>
+  {% else %}<p class="muted small">No reminders sent yet.</p>{% endif %}
+</section>
+{% endblock %}

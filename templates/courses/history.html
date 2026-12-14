@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Attempt history{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Learn" title="Attempt history" lead="Every assessment you have completed, newest first. Select a score to review your answers." %}
+{% if attempts %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Course</th><th>Level</th><th>Score</th><th>Result</th></tr></thead>
+      <tbody>
+        {% for attempt in attempts %}
+          <tr>
+            <td class="muted">{{ attempt.finished_at|date:"d M Y, H:i" }}</td>
+            <td>{{ attempt.course.name }}</td>
+            <td>{{ attempt.get_difficulty_display }}</td>
+            <td><a href="{% url 'assessment_result' attempt.pk %}" style="font-variant-numeric:tabular-nums">{{ attempt.score_percent }}%</a></td>
+            <td>{% if attempt.passed %}<span class="badge badge--green">Passed</span>{% else %}<span class="badge badge--outline">Not passed</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "partials/_empty.html" with icon="book" title="No assessments taken yet" text="Start an assessment from any course and your results will appear here." %}
+{% endif %}
+{% endblock %}

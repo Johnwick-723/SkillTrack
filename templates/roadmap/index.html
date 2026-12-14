@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Roadmap{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Learn" title="Roadmap" lead="Each course is laid out as a map of modules and topics. Mark topics as you progress; the map keeps track." %}
+<section class="grid grid--2">
+  {% for item in courses %}
+    <a class="card" href="{% url 'course_roadmap' item.course.slug %}" style="text-decoration:none;display:flex;flex-direction:column;gap:var(--s-3)">
+      <div class="card__header" style="margin:0">
+        <h2>{{ item.course.name }}</h2>
+        <svg class="icon" aria-hidden="true" style="color:var(--subtle)"><use href="#i-arrow"/></svg>
+      </div>
+      <div class="progress__label"><span>{{ item.completed }} of {{ item.total }} topics completed</span></div>
+      <div class="progress" role="progressbar" aria-label="{{ item.course.name }} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{% if item.total %}{% widthratio item.completed item.total 100 %}{% else %}0{% endif %}">
+        <div class="progress__fill" style="--value:{% if item.total %}{% widthratio item.completed item.total 100 %}{% else %}0{% endif %}%"></div>
+      </div>
+    </a>
+  {% empty %}
+    {% include "partials/_empty.html" with icon="route" title="No roadmaps yet" text="Run load_roadmaps after loading courses." %}
+  {% endfor %}
+</section>
+{% endblock %}

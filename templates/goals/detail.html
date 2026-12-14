@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow"><a href="{% url 'goals' %}">Learning goals</a></p>
+  <h1>{{ goal.title }}</h1>
+  {% if goal.description %}<p class="lead">{{ goal.description }}</p>{% endif %}
+</section>
+
+<section class="card" style="margin-bottom:var(--s-5)">
+  <div class="card__header"><h2>Overall progress</h2>
+    {% if result.complete %}<span class="badge badge--green">Complete</span>{% else %}<span class="badge badge--outline">In progress</span>{% endif %}</div>
+  <p class="metric__value" style="font-size:var(--fs-2xl)">{{ result.display }}%</p>
+  <div class="progress" style="margin-top:var(--s-3)" role="progressbar" aria-label="Overall goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ result.display }}"><div class="progress__fill" style="--value:{{ result.progress|floatformat:0 }}%"></div></div>
+  <p class="help">Complete only when every target is complete. Incomplete goals never show 100%.</p>
+</section>
+
+<section class="section">
+  <div class="section__title"><h2>Targets</h2></div>
+  {% if result.targets %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Target</th><th>Type</th><th>Progress</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for t in result.targets %}
+            <tr>
+              <td>{{ t.label }}<div class="small muted">{{ t.detail }}</div></td>
+              <td><span class="badge badge--outline">{{ t.kind|capfirst }}</span></td>
+              <td style="font-variant-numeric:tabular-nums">{{ t.progress|floatformat:0 }}%</td>
+              <td>{% if t.complete %}<span class="badge badge--green">Complete</span>{% else %}<span class="badge badge--outline">Open</span>{% endif %}</td>
+              <td style="text-align:right">
+                <form method="post" action="{% url 'goal_remove_target' goal.pk t.target.pk %}" class="inline-form">{% csrf_token %}<button type="submit" class="link-button">Remove</button></form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "partials/_empty.html" with icon="target" title="No targets yet" text="Add a course, lab or skill below. The goal has no progress until it has at least one target." %}
+  {% endif %}
+</section>
+
+<section class="card section">
+  <h2 style="margin-bottom:var(--s-4)">Add a target</h2>
+  {% if target_form.errors %}<div class="alert alert--error" role="alert"><span>{% for e in target_form.non_field_errors %}{{ e }}{% endfor %}{% if not target_form.non_field_errors %}Check the target and level.{% endif %}</span></div>{% endif %}
+  <form method="post" action="{% url 'goal_add_target' goal.pk %}" novalidate>
+    {% csrf_token %}
+    <div class="grid grid--2">
+      <div class="field"><label for="{{ target_form.kind.id_for_label }}">Type</label>{{ target_form.kind }}</div>
+      <div class="field"><label for="{{ target_form.weight.id_for_label }}">Weight</label>{{ target_form.weight }}</div>
+      <div class="field"><label for="{{ target_form.course.id_for_label }}">Course (for course targets)</label>{{ target_form.course }}</div>
+      <div class="field"><label for="{{ target_form.lab.id_for_label }}">Lab (for lab targets)</label>{{ target_form.lab }}</div>
+      <div class="field"><label for="{{ target_form.skill.id_for_label }}">Skill (for skill targets)</label>{{ target_form.skill }}</div>
+      <div class="field"><label for="{{ target_form.skill_level.id_for_label }}">Level (for skill targets)</label>{{ target_form.skill_level }}</div>
+    </div>
+    <button type="submit">Add target</button>
+  </form>
+</section>
+
+<form method="post" action="{% url 'goal_archive' goal.pk %}" style="margin-top:var(--s-5)">{% csrf_token %}
+  <button type="submit" class="btn btn--secondary btn--sm">Archive goal</button>
+</form>
+{% endblock %}

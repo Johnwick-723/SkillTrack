@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Error 403" title="You do not have access to this page" lead="Your account does not have permission for this section." %}
+<p><a class="btn btn--secondary btn--sm" href="{% url 'home' %}">Go to SkillTrack</a></p>
+{% endblock %}

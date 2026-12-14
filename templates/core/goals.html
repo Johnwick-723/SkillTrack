@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Learning Goals{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Plan" title="Learning goals" lead="Set a goal, link it to courses, labs or skills, and follow progress that is calculated from your records." %}
+<div class="grid grid--3" aria-hidden="true">
+  <div class="goal-preview">
+    <span class="badge badge--outline" style="justify-self:start">Target</span>
+    <span class="skeleton skeleton--mid"></span>
+    <div class="progress"><div class="progress__fill" style="--value:0%"></div></div>
+    <span class="skeleton skeleton--short"></span>
+  </div>
+  <div class="goal-preview">
+    <span class="badge badge--outline" style="justify-self:start">Target</span>
+    <span class="skeleton skeleton--mid"></span>
+    <div class="progress"><div class="progress__fill" style="--value:0%"></div></div>
+    <span class="skeleton skeleton--short"></span>
+  </div>
+  <div class="goal-preview">
+    <span class="badge badge--outline" style="justify-self:start">Target</span>
+    <span class="skeleton skeleton--mid"></span>
+    <div class="progress"><div class="progress__fill" style="--value:0%"></div></div>
+    <span class="skeleton skeleton--short"></span>
+  </div>
+</div>
+<section class="section">
+  {% include "partials/_empty.html" with icon="target" title="No goals yet" text="Goal creation arrives in Phase 6. Each goal will show its linked targets and a progress figure that is calculated from them." %}
+  <p style="margin-top:var(--s-4)"><button type="button" class="btn btn--primary btn--sm is-disabled" disabled>New goal · Phase 6</button></p>
+</section>
+{% endblock %}

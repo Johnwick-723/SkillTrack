@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ course.name }} · {{ difficulty_label }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow"><a href="{% url 'course_detail' course.slug %}">{{ course.name }}</a></p>
+  <h1>{{ difficulty_label }} assessment</h1>
+  <p class="lead">Choose one answer for every question. Your answers are graded on the server when you submit.</p>
+</section>
+
+<nav class="tier-tabs" aria-label="Choose a level" style="margin-bottom:var(--s-4)">
+  {% for tier in tiers %}
+    <a class="tier{% if tier.is_current %} is-current{% endif %}" href="{{ tier.url }}" style="text-decoration:none" {% if tier.is_current %}aria-current="page"{% endif %}>
+      <span class="tier__name">{{ tier.label }}</span>
+    </a>
+  {% endfor %}
+</nav>
+
+{% if error %}<div class="alert alert--error" role="alert"><span>{{ error }}</span></div>{% endif %}
+
+<div class="answer-counter" id="answer-counter" aria-live="polite">
+  <span class="small"><strong id="answered-count">0</strong> of {{ rows|length }} answered</span>
+  <div class="progress"><div class="progress__fill" id="answer-progress" style="--value:0%"></div></div>
+</div>
+
+<form method="post" action="{% url 'take_assessment' course.slug difficulty %}" class="assessment-form" id="assessment-form">
+  {% csrf_token %}
+  <input type="hidden" name="attempt_token" value="{{ attempt_token }}">
+  {% for row in rows %}
+    <fieldset class="card question-card">
+      <legend><span class="q-number">Question {{ forloop.counter }} of {{ rows|length }}</span></legend>
+      <p class="q-text">{{ row.question.text }}</p>
+      <div class="options">
+        {% for item in row.choices %}
+          <label class="option">
+            <input type="radio" name="question_{{ row.question.id }}" value="{{ item.choice.id }}"{% if item.checked %} checked{% endif %}>
+            <span class="option__mark" aria-hidden="true"></span>
+            <span class="option__text">{{ item.choice.text }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <div style="margin-top:var(--s-5);display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap">
+    <button type="submit">Submit assessment</button>
+    <a class="small muted" href="{% url 'course_detail' course.slug %}">Leave without submitting</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/assessment.js' %}" defer></script>
+{% endblock %}

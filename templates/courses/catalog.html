@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<section class="page-header page-header--row">
+  <div>
+    <p class="eyebrow">Learn</p>
+    <h1>Courses</h1>
+    <p class="lead">Each course is assessed at three levels. Start with Easy, then move up as you build confidence.</p>
+  </div>
+  {% if not is_faculty %}<a class="btn btn--secondary btn--sm" href="{% url 'course_history' %}">Attempt history</a>{% endif %}
+</section>
+
+<section class="grid grid--2">
+  {% for course in courses %}
+    <a class="card" href="{% url 'course_detail' course.slug %}" style="display:flex;flex-direction:column;gap:var(--s-3);text-decoration:none;transition:border-color .2s var(--ease)">
+      <div class="card__header" style="margin:0">
+        <h2>{{ course.name }}</h2>
+        <svg class="icon" aria-hidden="true" style="color:var(--subtle)"><use href="#i-arrow"/></svg>
+      </div>
+      <p class="muted small">{{ course.question_total }} questions across Easy, Medium and Hard</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="badge badge--outline">Easy</span>
+        <span class="badge badge--outline">Medium</span>
+        <span class="badge badge--outline">Hard</span>
+        <span class="badge badge--indigo" style="margin-left:auto">Assessments available</span>
+      </div>
+    </a>
+  {% empty %}
+    {% include "partials/_empty.html" with icon="book" title="No courses yet" text="Run load_course_content to add the five courses and starter questions." %}
+  {% endfor %}
+</section>
+{% endblock %}

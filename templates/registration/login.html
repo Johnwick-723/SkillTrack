@@ -1,0 +1,39 @@
+{% extends "base_auth.html" %}
+{% load static %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>Welcome back</h1>
+<p class="lead">Sign in to continue your learning.</p>
+
+{% if locked_message %}
+  <div class="alert alert--error" role="alert"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>{{ locked_message }}</span></div>
+{% endif %}
+{% if form.non_field_errors and not locked_message %}
+  {% for error in form.non_field_errors %}<div class="alert alert--error" role="alert"><span>{{ error }}</span></div>{% endfor %}
+{% endif %}
+
+<form method="post" action="{% url 'login' %}" novalidate>
+  {% csrf_token %}
+  <div class="field">
+    <label for="{{ form.username.id_for_label }}">Username</label>
+    {{ form.username }}
+  </div>
+  <div class="field">
+    <label for="id_password">Password</label>
+    <div class="password-field">
+      {{ form.password }}
+      <button type="button" class="toggle-password" data-password-toggle="id_password"
+              aria-controls="id_password" aria-pressed="false" aria-label="Show password">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+      </button>
+    </div>
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">Sign in</button>
+</form>
+
+<div class="auth__links">
+  <a href="{% url 'password_reset' %}">Forgot password?</a>
+</div>
+<script src="{% static 'js/login.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow"><a href="{% url 'course_detail' assessment.course.slug %}">{{ assessment.course.name }}</a> · {{ assessment.get_difficulty_display }}</p>
+  <h1>Your result</h1>
+  <p class="lead">Completed {{ assessment.finished_at|date:"d M Y, H:i" }}</p>
+</section>
+
+<section class="card" style="padding:var(--s-6)">
+  <div class="score-hero">
+    <div class="score-ring {% if assessment.passed %}score-ring--pass{% endif %}" role="img" aria-label="Score {{ assessment.score_percent|floatformat:"-2" }} percent">
+      <svg viewBox="0 0 170 170" aria-hidden="true">
+        <circle class="score-ring__track" cx="85" cy="85" r="72" fill="none" stroke-width="12"/>
+        <circle class="score-ring__value" cx="85" cy="85" r="72" fill="none" stroke-width="12"
+                stroke-dasharray="{{ ring.circumference }}" stroke-dashoffset="{{ ring.offset }}"/>
+      </svg>
+      <div class="score-ring__text">
+        <span class="score-ring__number">{{ assessment.score_percent|floatformat:"-2" }}%</span>
+        <span class="score-ring__unit">score</span>
+      </div>
+    </div>
+    <div>
+      <p>
+        {% if assessment.passed %}<span class="badge badge--navy">Passed</span>{% else %}<span class="badge badge--outline">Not passed</span>{% endif %}
+      </p>
+      <h2 style="margin-top:var(--s-3);font-size:var(--fs-lg)">{{ assessment.correct_count }} of {{ assessment.question_count }} correct</h2>
+      <p class="muted" style="margin-top:var(--s-2)">The pass mark is 60%. Review each answer below, including the correct choice for any question you missed.</p>
+      <p style="margin-top:var(--s-4);display:flex;gap:var(--s-2);flex-wrap:wrap">
+        <a class="btn btn--primary btn--sm" href="{% url 'take_assessment' assessment.course.slug assessment.difficulty %}">Attempt again</a>
+        <a class="btn btn--secondary btn--sm" href="{% url 'course_detail' assessment.course.slug %}">Back to course</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__title"><h2>Review</h2><span class="card__meta">{{ review|length }} questions</span></div>
+  <ol class="review">
+    {% for item in review %}
+      <li class="{% if item.is_correct %}is-correct{% else %}is-wrong{% endif %}">
+        <span class="verdict">
+          {% if item.is_correct %}<svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg> Correct
+          {% else %}<svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg> Incorrect{% endif %}
+        </span>
+        <p class="q">{{ item.question }}</p>
+        <p class="a">Your answer: {{ item.selected }}</p>
+        {% if not item.is_correct %}<p class="a">Correct answer: <strong style="color:var(--navy)">{{ item.correct }}</strong></p>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

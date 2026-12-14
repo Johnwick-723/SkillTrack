@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+<div data-chart-scope>
+{% include "partials/_page_header.html" with eyebrow="Analytics" title="Progress" lead="How your roadmaps, assessments and goals are moving. Every figure here is calculated from records you have created." %}
+
+<section class="stat-row progress-floats" aria-label="Progress summary">
+  <div class="stat float-subtle"><div class="metric"><span class="metric__label">Courses</span><span class="metric__value">{{ courses|length }}</span><span class="metric__hint">Tracked</span></div></div>
+  <div class="stat float-subtle" style="animation-delay:-2s"><div class="metric"><span class="metric__label">Topics completed</span><span class="metric__value">{{ topics_completed }}</span><span class="metric__hint">of {{ topics_total }}</span></div></div>
+  <div class="stat float-subtle" style="animation-delay:-4s"><div class="metric"><span class="metric__label">Assessments taken</span><span class="metric__value">{{ attempts|length }}</span><span class="metric__hint">Most recent shown below</span></div></div>
+  <div class="stat float-subtle" style="animation-delay:-6s"><div class="metric"><span class="metric__label">Goals</span><span class="metric__value">{{ goal_rows|length }}</span><span class="metric__hint">Active</span></div></div>
+</section>
+
+<section class="card">
+  <div class="card__header">
+    <h2>Roadmap completion by course</h2>
+    <span class="card__meta">Topics you have marked completed</span>
+  </div>
+  <div class="course-bars">
+    {% for item in courses %}
+      <div>
+        <div class="course-bar__meta">
+          <span class="course-bar__name">{{ item.course.name }}</span>
+          <span class="muted" style="font-variant-numeric:tabular-nums">{{ item.completed }} / {{ item.total }} · {{ item.percent }}%</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="{{ item.course.name }} roadmap completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.percent }}">
+          <div class="progress__fill" data-animate-to="{{ item.percent }}" style="--value: 0%"></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card section">
+  <div class="card__header"><h2>Learning goals</h2><span class="card__meta">Calculated from your records</span></div>
+  {% for row in goal_rows %}
+    <div style="margin-bottom:var(--s-4)">
+      <div class="course-bar__meta"><span class="course-bar__name">{{ row.goal.title }}</span><span class="muted" style="font-variant-numeric:tabular-nums">{{ row.result.display }}%{% if row.result.complete %} · Complete{% endif %}</span></div>
+      <div class="progress" role="progressbar" aria-label="{{ row.goal.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.result.display }}"><div class="progress__fill" data-animate-to="{{ row.result.progress|floatformat:0 }}" style="--value:0%"></div></div>
+    </div>
+  {% empty %}
+    {% include "partials/_empty.html" with icon="target" title="No goals yet" text="Create a goal to see its progress here." %}
+  {% endfor %}
+</section>
+
+<div class="grid grid--2 section" style="align-items:stretch">
+  <section class="card">
+    <div class="card__header">
+      <h2>Assessment scores</h2>
+      <span class="card__meta">Most recent attempts, oldest to newest</span>
+    </div>
+    {% if chart %}
+      <svg class="spark" data-draw viewBox="0 0 {{ chart.width }} {{ chart.height }}" preserveAspectRatio="none" role="img" aria-label="Assessment score trend">
+        <line x1="8" x2="{{ chart.width|add:'-8' }}" y1="{{ chart.height|add:'-8' }}" y2="{{ chart.height|add:'-8' }}" stroke="var(--line)"/>
+        <polygon class="spark__area" points="{{ chart.area }}"/>
+        <polyline class="spark__line" points="{{ chart.line }}" pathLength="1" style="--len:1"/>
+        {% for p in chart.points %}<circle class="spark__dot" cx="{{ p.x }}" cy="{{ p.y }}" r="3.5"/>{% endfor %}
+      </svg>
+    {% else %}
+      {% include "partials/_empty.html" with icon="chart" title="No scores yet" text="Your score trend appears after your first completed assessment." %}
+    {% endif %}
+  </section>
+
+
+</div>
+
+<section class="section">
+  <div class="section__title"><h2>Assessment history</h2><a class="small" href="{% url 'course_history' %}">Full history</a></div>
+  {% if attempts %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Course</th><th>Level</th><th>Score</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for attempt in attempts %}
+            <tr>
+              <td class="muted">{{ attempt.finished_at|date:"d M Y" }}</td>
+              <td>{{ attempt.course.name }}</td>
+              <td>{{ attempt.get_difficulty_display }}</td>
+              <td><a href="{% url 'assessment_result' attempt.pk %}" style="font-variant-numeric:tabular-nums">{{ attempt.score_percent }}%</a></td>
+              <td>{% if attempt.passed %}<span class="badge badge--green">Passed</span>{% else %}<span class="badge badge--outline">Not passed</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "partials/_empty.html" with icon="book" title="No assessment history" text="Completed assessments will be listed here with their scores." %}
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section__title"><h2>Activity and streaks</h2><span class="card__meta">Counted days, from your records</span></div>
+  <div class="stat-cards">
+    <div class="stat"><div class="metric"><span class="metric__label">Current streak</span><span class="metric__value">{{ streaks.overall.current }}</span><span class="metric__hint">days in a row</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Longest streak</span><span class="metric__value">{{ streaks.overall.longest }}</span><span class="metric__hint">days in a row</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Last counted day</span><span class="metric__value" style="font-size:var(--fs-md)">{% if streaks.overall.last_active_on %}{{ streaks.overall.last_active_on|date:"d M" }}{% else %}—{% endif %}</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Course streaks</span><span class="metric__value">{{ streaks.courses|length }}</span><span class="metric__hint">courses with activity</span></div></div>
+  </div>
+  {% if streaks.courses %}
+    <div class="table-wrap" style="margin-top:var(--s-4)"><table class="table"><thead><tr><th>Course</th><th>Current</th><th>Longest</th></tr></thead><tbody>
+      {% for row in streaks.courses %}<tr><td>{{ row.course.name }}</td><td>{{ row.info.current }}</td><td>{{ row.info.longest }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% endif %}
+  <p class="help" style="margin-top:var(--s-3)">Logging in never counts. Only completed assessments, submitted labs and meaningful planner blocks you have not reopened count.</p>
+</section>
+</div>
+{% endblock %}

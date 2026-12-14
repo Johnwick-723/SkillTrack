@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Monitoring{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Faculty · read-only" title="Learner monitoring" lead="Learners assigned to you. You can review their records and send an in-app reminder. You cannot edit anything they have recorded." %}
+
+{% for card in cards %}
+  <a class="card learner-card" href="{% url 'learner_detail' card.learner.pk %}" style="margin-bottom:var(--s-4)">
+    <div class="card__header" style="margin-bottom:var(--s-3)">
+      <h2>{{ card.learner.username }}</h2>
+      {% if card.inactivity.inactive %}
+        <span class="badge badge--amber inactive-flag">Inactive · {% if card.inactivity.last_login %}last login {{ card.inactivity.days }} days ago{% else %}never logged in{% endif %}</span>
+      {% else %}
+        <span class="badge badge--green">Active · last login {{ card.inactivity.last_login|date:"d M Y" }}</span>
+      {% endif %}
+    </div>
+    <div class="stat-cards">
+      <div class="stat"><div class="metric"><span class="metric__label">Current streak</span><span class="metric__value">{{ card.streak.current }}</span><span class="metric__hint">Longest {{ card.streak.longest }} days</span></div></div>
+      <div class="stat"><div class="metric"><span class="metric__label">Assessments</span><span class="metric__value">{{ card.assessments }}</span><span class="metric__hint">Attempts recorded</span></div></div>
+      <div class="stat"><div class="metric"><span class="metric__label">Labs</span><span class="metric__value">{{ card.labs }}</span><span class="metric__hint">Distinct labs submitted</span></div></div>
+      <div class="stat"><div class="metric"><span class="metric__label">Last activity</span><span class="metric__value" style="font-size:var(--fs-md)">{% if card.streak.last_active_on %}{{ card.streak.last_active_on|date:"d M" }}{% else %}—{% endif %}</span><span class="metric__hint">Counted activity</span></div></div>
+    </div>
+  </a>
+{% empty %}
+  {% include "partials/_empty.html" with icon="users" title="No learners assigned" text="When a learner is assigned to you, they appear here. Assignments are created by an administrator." %}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{# Usage: {% include "partials/_empty.html" with icon="book" title="..." text="..." %} #}
+<div class="empty">
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-{{ icon|default:'dashboard' }}"/></svg></span>
+  <p class="empty__title">{{ title }}</p>
+  <p>{{ text }}</p>
+</div>

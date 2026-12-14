@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Skills{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Competence" title="Skills" lead="Estimated proficiency, based on MCQ assessment results and self-attested practical evidence. Theory and practical are shown separately, and labs are self-attested, never verified." %}
+{% for row in rows %}
+  <section class="card" style="margin-bottom:var(--s-4)">
+    <div class="card__header"><h2>{{ row.skill.name }}</h2>
+      <span class="badge badge--navy">Estimated: {{ row.result.level }}</span></div>
+    <div class="grid grid--2">
+      <div>
+        <p class="eyebrow">Theory</p>
+        <p class="metric__value" style="font-size:var(--fs-lg)">{{ row.result.theory_display|floatformat:1 }} <span class="small muted">of {{ row.result.ceiling }} points</span></p>
+        <div class="progress" style="margin-top:var(--s-2)" role="progressbar" aria-label="Theory ratio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.result.theory_ratio|floatformat:0 }}"><div class="progress__fill" style="--value:{{ row.result.theory_ratio|floatformat:0 }}%"></div></div>
+        <p class="help">From your best passed attempt per level.</p>
+      </div>
+      <div>
+        <p class="eyebrow">Practical (self-attested)</p>
+        <p class="metric__value" style="font-size:var(--fs-lg)">{{ row.result.practical_display|floatformat:0 }} <span class="small muted">of 40 points</span></p>
+        <p class="help">{{ row.result.labs_counted }} distinct lab{{ row.result.labs_counted|pluralize }} submitted. Resubmissions do not add credit.</p>
+      </div>
+    </div>
+  </section>
+{% empty %}
+  {% include "partials/_empty.html" with icon="star" title="No skills defined yet" text="Run load_skills after loading courses and labs." %}
+{% endfor %}
+{% endblock %}

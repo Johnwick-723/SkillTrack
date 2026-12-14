@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Practical Labs{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Practice" title="Practical labs" lead="Upload the work you built, tick the checklist, and explain your implementation. Labs are self-attested: they record your own statement of practical work." %}
+<div class="grid grid--2" style="margin-bottom:var(--s-5)">
+  <div class="stat"><div class="metric"><span class="metric__label">Labs completed</span><span class="metric__value">{{ labs_done }}</span><span class="metric__hint">Unique labs with at least one submission</span></div></div>
+  <div class="stat"><div class="metric"><span class="metric__label">Total submissions</span><span class="metric__value">{{ total_submitted }}</span><span class="metric__hint">Every version is kept in history</span></div></div>
+</div>
+{% for item in courses %}
+  <section class="section">
+    <div class="section__title"><h2>{{ item.course.name }}</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Lab</th><th>Submissions</th><th>Latest</th><th></th></tr></thead>
+        <tbody>
+          {% for row in item.rows %}
+            <tr>
+              <td><a href="{% url 'lab_detail' row.lab.pk %}">{{ row.lab.title }}</a><div class="small muted">{{ row.lab.description }}</div></td>
+              <td style="font-variant-numeric:tabular-nums">{{ row.count }}</td>
+              <td>{% if row.latest %}<span class="badge badge--indigo">Self-attested</span> <span class="small muted">{{ row.latest.created_at|date:"d M Y" }}</span>{% else %}<span class="badge badge--outline">Not started</span>{% endif %}</td>
+              <td style="text-align:right"><a class="btn btn--secondary btn--sm" href="{% url 'lab_detail' row.lab.pk %}">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% empty %}
+  {% include "partials/_empty.html" with icon="flask" title="No labs yet" text="Run load_labs after loading courses to add the starter labs." %}
+{% endfor %}
+{% endblock %}

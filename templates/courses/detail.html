@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ course.name }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow"><a href="{% url 'courses' %}">Courses</a> / {{ course.name }}</p>
+  <h1>{{ course.name }}</h1>
+  <p class="lead">Choose a level to start an assessment. Your best score per level is kept, and every attempt is saved to your history.</p>
+</section>
+
+<section class="tier-tabs" aria-label="Assessment levels">
+  {% for tier in tiers %}
+    <div class="tier{% if tier.passed %} is-current{% endif %}">
+      <div class="tier__head">
+        <span class="tier__name">{{ tier.label }}</span>
+        {% if is_learner and tier.passed %}<span class="badge badge--green">Passed</span>{% elif is_learner and tier.attempts %}<span class="badge badge--outline">In progress</span>{% endif %}
+      </div>
+      <p class="tier__meta">{{ tier.question_count }} questions · multiple choice</p>
+      {% if is_learner %}
+        <p class="tier__score">
+          {% if tier.attempts %}Best {{ tier.best }}% · {{ tier.attempts }} attempt{{ tier.attempts|pluralize }}{% else %}No attempts yet{% endif %}
+        </p>
+        {% if tier.question_count %}
+          <p style="margin-top:var(--s-4)"><a class="btn btn--primary btn--sm" href="{% url 'take_assessment' course.slug tier.value %}">{% if tier.attempts %}Attempt again{% else %}Start {{ tier.label|lower }}{% endif %}</a></p>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+{% if is_learner %}
+  <section class="section">
+    <div class="section__title"><h2>Recent attempts</h2><a class="small" href="{% url 'course_history' %}">Full history</a></div>
+    {% if history %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Date</th><th>Level</th><th>Score</th><th>Result</th></tr></thead>
+          <tbody>
+            {% for attempt in history %}
+              <tr>
+                <td class="muted">{{ attempt.finished_at|date:"d M Y, H:i" }}</td>
+                <td>{{ attempt.get_difficulty_display }}</td>
+                <td><a href="{% url 'assessment_result' attempt.pk %}" style="font-variant-numeric:tabular-nums">{{ attempt.score_percent }}%</a></td>
+                <td>{% if attempt.passed %}<span class="badge badge--green">Passed</span>{% else %}<span class="badge badge--outline">Not passed</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include "partials/_empty.html" with icon="book" title="No attempts for this course" text="Your attempts will be listed here after you submit an assessment." %}
+    {% endif %}
+  </section>
+{% else %}
+  <p class="muted small section">Assessment attempts are visible to the learner. Faculty see the course structure here.</p>
+{% endif %}
+{% endblock %}

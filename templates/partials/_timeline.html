@@ -1,0 +1,18 @@
+{# Expects: rows (list of dicts from activity.timeline). Read-only. #}
+{% if rows %}
+  <ol class="timeline" style="list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)">
+    {% for row in rows %}
+      <li class="timeline__item" style="display:grid;grid-template-columns:110px 1fr auto;gap:var(--s-3);align-items:baseline;padding:var(--s-3) 0;border-bottom:1px solid var(--line)">
+        <time class="small muted" datetime="{{ row.occurred_on|date:'Y-m-d' }}">{{ row.occurred_on|date:"d M Y" }}</time>
+        <div>
+          <strong>{{ row.kind_label }}</strong>
+          {% if row.detail %}<span class="muted small"> · {{ row.detail }}</span>{% endif %}
+          {% if row.course %}<span class="badge badge--outline" style="margin-left:6px">{{ row.course.name }}</span>{% endif %}
+        </div>
+        {% if row.counted %}<span class="badge badge--indigo">Counts</span>{% else %}<span class="badge badge--outline" title="Not counted toward streaks">Not counted</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  {% include "partials/_empty.html" with icon="clock" title="No activity yet" text="Completed assessments, lab submissions and meaningful planner blocks appear here." %}
+{% endif %}

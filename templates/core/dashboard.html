@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% if profile and profile.is_faculty %}
+  <section class="page-header">
+    <p class="eyebrow">Faculty · read-only</p>
+    <h1>Monitoring overview</h1>
+    <p class="lead">Review learner activity here. Faculty accounts can view records and send reminders; they cannot edit a learner's work.</p>
+  </section>
+
+  <section class="stat-row" aria-label="Learner summary (available in later phases)">
+    <div class="stat"><div class="metric"><span class="metric__label">Last active</span><span class="metric__value">—</span><span class="metric__hint">Phase 7</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Current streak</span><span class="metric__value">—</span><span class="metric__hint">Phase 7</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Assessments</span><span class="metric__value">—</span><span class="metric__hint">Phase 7</span></div></div>
+    <div class="stat"><div class="metric"><span class="metric__label">Roadmap</span><span class="metric__value">—</span><span class="metric__hint">Phase 7</span></div></div>
+  </section>
+
+  <div class="grid grid--2 section" style="align-items:start">
+    <section class="card">
+      <div class="card__header">
+        <h2>Monitoring</h2>
+        <span class="badge badge--outline">Read-only</span>
+      </div>
+      <p class="muted small">Activity timeline, assessment results and roadmap progress are shown in the monitoring workspace.</p>
+      <p style="margin-top:var(--s-4)"><a class="btn btn--primary btn--sm" href="{% url 'monitor' %}">Open monitoring home</a></p>
+    </section>
+    <section class="card card--flat">
+      <p class="eyebrow">What faculty can do</p>
+      <ul class="small muted" style="padding-left:18px;margin:0;display:grid;gap:6px">
+        <li>View learner dashboards, results and history</li>
+        <li>Send in-app reminders (Phase 8, once every 24 hours)</li>
+        <li>Browse the course catalogue</li>
+      </ul>
+    </section>
+  </div>
+{% else %}
+  <section class="page-header">
+    <p class="eyebrow">{{ user.username|capfirst }}, welcome back</p>
+    <h1>Your learning, in one place</h1>
+    <p class="lead">Work through courses, check your assessment results and move steadily through each roadmap. Figures below come only from records you have created.</p>
+  </section>
+
+  <section class="stat-row" aria-label="Summary">
+    <div class="stat">
+      <div class="metric">
+        <span class="metric__label">Courses</span>
+        <span class="metric__value">{{ summary.course_count }}</span>
+        <span class="metric__hint">Available to learn</span>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="metric">
+        <span class="metric__label">Assessments taken</span>
+        <span class="metric__value">{{ summary.attempt_count }}</span>
+        <span class="metric__hint">{{ summary.passed_count }} passed</span>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="metric">
+        <span class="metric__label">Roadmap topics completed</span>
+        <span class="metric__value">{{ summary.completed_topics }}</span>
+        <span class="metric__hint">of {{ summary.total_topics }} topics</span>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="metric">
+        <span class="metric__label">Practical labs</span>
+        <span class="metric__value">{{ summary.labs_done }}</span>
+        <span class="metric__hint">Labs with a submission</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid--2 section" style="align-items:start">
+    <section class="card">
+      <div class="card__header">
+        <h2>Recent assessments</h2>
+        <a class="small" href="{% url 'course_history' %}">View all</a>
+      </div>
+      {% if summary.recent %}
+        <ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">
+          {% for attempt in summary.recent %}
+            <li style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+              <span>
+                <a href="{% url 'assessment_result' attempt.pk %}">{{ attempt.course.name }}</a>
+                <span class="muted small"> · {{ attempt.get_difficulty_display }}</span>
+              </span>
+              <span>
+                <span class="small" style="font-variant-numeric:tabular-nums">{{ attempt.score_percent }}%</span>
+                {% if attempt.passed %}<span class="badge badge--green" style="margin-left:8px">Passed</span>{% else %}<span class="badge badge--outline" style="margin-left:8px">Not passed</span>{% endif %}
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include "partials/_empty.html" with icon="book" title="No assessments yet" text="Pick a course and start an Easy assessment. Your results and history will appear here." %}
+        <p style="margin-top:var(--s-4)"><a class="btn btn--primary btn--sm" href="{% url 'courses' %}">Browse courses</a></p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <h2>Continue</h2>
+      </div>
+      <div style="display:grid;gap:var(--s-3)">
+        <a class="nav__link" style="border:1px solid var(--line);background:var(--surface-card)" href="{% url 'roadmap' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-route"/></svg>
+          <span><strong style="color:var(--navy)">Roadmap</strong><br><span class="small muted">Set your topic status as you go</span></span>
+        </a>
+        <a class="nav__link" style="border:1px solid var(--line);background:var(--surface-card)" href="{% url 'courses' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+          <span><strong style="color:var(--navy)">Courses</strong><br><span class="small muted">Easy, Medium and Hard assessments</span></span>
+        </a>
+      </div>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Error 404" title="We could not find that page" lead="The link may be out of date, or the page may have moved." %}
+<p><a class="btn btn--secondary btn--sm" href="{% url 'home' %}">Go to SkillTrack</a></p>
+{% endblock %}

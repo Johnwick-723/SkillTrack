@@ -1,0 +1,32 @@
+{% load static %}
+<a class="brand" href="{% url 'home' %}">
+  <svg class="brand__mark" aria-hidden="true"><use href="#i-logo"/></svg>
+  <span>SkillTrack</span>
+</a>
+<p class="nav-label">{% if is_faculty %}Monitoring{% else %}Workspace{% endif %}</p>
+<nav aria-label="Main navigation">
+  <ul class="nav" style="list-style:none;padding:0;margin:0">
+    {% for url_name, label, icon in nav_items %}
+      <li>
+        <a class="nav__link{% if request.resolver_match.url_name == url_name %} is-active{% endif %}"
+           href="{% url url_name %}"{% if request.resolver_match.url_name == url_name %} aria-current="page"{% endif %}>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>
+          <span>{{ label }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
+<div class="sidebar__footer">
+  <a class="nav__link{% if request.resolver_match.url_name == 'profile' %} is-active{% endif %}" href="{% url 'profile' %}">
+    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-user"/></svg>
+    <span>Profile</span>
+  </a>
+  <div class="user-chip" style="margin-top:8px">
+    <span class="avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span>
+    <div>
+      <div class="user-chip__name">{{ user.username }}</div>
+      <div class="user-chip__role">{% if is_faculty %}Faculty · read-only{% else %}Learner{% endif %}</div>
+    </div>
+  </div>
+</div>

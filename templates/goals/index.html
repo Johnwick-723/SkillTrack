@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Learning Goals{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Plan" title="Learning goals" lead="Set a goal and link it to courses, labs or skills. Progress is calculated from your records, so it cannot be typed in." %}
+<div class="grid grid--2" style="align-items:start">
+  <section class="card">
+    <h2 style="margin-bottom:var(--s-4)">New goal</h2>
+    {% if form.errors %}<div class="alert alert--error" role="alert"><span>Please check the highlighted fields.</span></div>{% endif %}
+    <form method="post" action="{% url 'goal_create' %}" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+      {% endfor %}
+      <button type="submit">Create goal</button>
+    </form>
+  </section>
+  <section>
+    {% for row in rows %}
+      <a class="card" href="{% url 'goal_detail' row.goal.pk %}" style="display:block;margin-bottom:var(--s-3);text-decoration:none">
+        <div class="card__header" style="margin-bottom:var(--s-3)"><h3>{{ row.goal.title }}</h3>
+          {% if row.result.complete %}<span class="badge badge--green">Complete</span>{% else %}<span class="badge badge--outline">In progress</span>{% endif %}</div>
+        <div class="progress__label"><span>{{ row.goal.targets.count }} target{{ row.goal.targets.count|pluralize }}</span><span style="font-variant-numeric:tabular-nums">{{ row.percent }}%</span></div>
+        <div class="progress" role="progressbar" aria-label="{{ row.goal.title }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.percent }}"><div class="progress__fill" style="--value:{{ row.result.progress|floatformat:0 }}%"></div></div>
+      </a>
+    {% empty %}
+      {% include "partials/_empty.html" with icon="target" title="No goals yet" text="Create your first goal on the left. Add courses, labs or skills as targets to see progress build up." %}
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

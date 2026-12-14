@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Skills{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Competence" title="Skills" lead="Estimated proficiency for each skill, built from your assessment results and self-attested practical evidence. The two are always shown separately." %}
+<section class="card">
+  <div class="card__header"><h2>Skill proficiency</h2><span class="phase-pill">{{ phase }}</span></div>
+  <div class="grid grid--2" aria-hidden="true">
+    <div class="goal-preview"><span class="skeleton skeleton--mid"></span><div class="progress"><div class="progress__fill" style="--value:0%"></div></div><span class="skeleton skeleton--short"></span></div>
+    <div class="goal-preview"><span class="skeleton skeleton--mid"></span><div class="progress"><div class="progress__fill" style="--value:0%"></div></div><span class="skeleton skeleton--short"></span></div>
+  </div>
+  <p class="muted small" style="margin-top:var(--s-4)">Skill levels are estimated in {{ phase }} from your results. Nothing is shown until there is evidence to base it on.</p>
+</section>
+{% endblock %}

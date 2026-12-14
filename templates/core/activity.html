@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Record" title="Activity" lead="Completed assessments, lab submissions and meaningful planner blocks, newest first." %}
+<form method="get" style="display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:end;margin-bottom:var(--s-4)">
+  <div class="field" style="margin:0"><label for="a-type">Activity</label>
+    <select id="a-type" name="type"><option value="">All activity</option>{% for value, label in kinds %}<option value="{{ value }}"{% if value == event_type %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field" style="margin:0"><label for="a-course">Course</label>
+    <select id="a-course" name="course"><option value="">All courses</option>{% for c in course_choices %}<option value="{{ c.pk }}"{% if c.pk == course_id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <button type="submit" class="btn btn--secondary btn--sm">Apply</button>
+</form>
+<section class="card">{% include "partials/_timeline.html" with rows=rows %}</section>
+{% endblock %}

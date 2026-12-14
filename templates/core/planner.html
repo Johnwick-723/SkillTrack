@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Planner{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with eyebrow="Plan" title="Weekly planner" lead="Plan focused time blocks for courses, labs and goals. A block counts toward your streak only when you mark it completed as meaningful work." %}
+<section class="card" style="padding:var(--s-4)">
+  <div class="card__header" style="margin-bottom:var(--s-3)">
+    <h2>This week</h2>
+    <span class="phase-pill">Phase 6</span>
+  </div>
+  <div class="week" role="img" aria-label="Empty weekly calendar preview. Planner blocks arrive in Phase 6.">
+    <div class="week__day" style="border-bottom:1px solid var(--line)"></div>
+    {% for day in days %}<div class="week__day">{{ day }}</div>{% endfor %}
+    {% for hour in hours %}
+      <div class="week__hour">{{ hour }}</div>
+      {% for day in days %}<div class="week__cell"></div>{% endfor %}
+    {% endfor %}
+  </div>
+  <p class="muted small" style="margin-top:var(--s-4)">Time blocks you create will appear here. Styles below show how they will look; they are not records.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-3)" aria-hidden="true">
+    <div class="time-block">Planned block</div>
+    <div class="time-block time-block--done">Completed block</div>
+    <div class="time-block time-block--blocked">Conflict</div>
+  </div>
+</section>
+{% endblock %}

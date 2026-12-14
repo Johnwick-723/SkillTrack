@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ course.name }} roadmap{% endblock %}
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow"><a href="{% url 'roadmap' %}">Roadmap</a> / {{ course.name }}</p>
+  <h1>{{ course.name }}</h1>
+  <p class="lead">Select a node to see its details and set your status. A passed assessment can suggest completing a topic; nothing changes until you accept it.</p>
+  <p class="small muted" id="roadmap-progress">{{ progress.completed }} of {{ progress.total }} topics completed</p>
+</section>
+
+<div class="legend" aria-label="Status legend">
+  <span class="legend__item"><span class="swatch swatch--completed"></span>Completed</span>
+  <span class="legend__item"><span class="swatch swatch--ongoing"></span>Ongoing</span>
+  <span class="legend__item"><span class="swatch swatch--upcoming"></span>Upcoming</span>
+  <span class="legend__item"><span class="swatch swatch--suggested"></span>Suggested</span>
+</div>
+
+<div class="roadmap-layout">
+  <div class="roadmap-canvas" id="roadmap"
+       data-csrf="{{ csrf_token }}"
+       data-data-url="{% url 'roadmap_data' course.slug %}"
+       data-topics-base="{% url 'roadmap' %}topics/"
+       role="group" aria-label="{{ course.name }} roadmap graph">
+    <p class="muted small" id="roadmap-loading">Loading roadmap…</p>
+  </div>
+  <aside class="card roadmap-panel" id="roadmap-panel" aria-live="polite">
+    <p class="muted">Select a topic to see its details.</p>
+  </aside>
+</div>
+
+{{ tree|json_script:"roadmap-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/roadmap.js' %}" defer></script>
+{% endblock %}
